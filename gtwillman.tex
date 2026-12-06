@@ -62,7 +62,7 @@
   \medskip\noindent}
 
 %---running heads, in the manner of cwebman ---
-\def\runninghead{{\ninett GTWILL} USER MANUAL (VERSION 0.11.0)}
+\def\runninghead{{\ninett GTWILL} USER MANUAL (VERSION 0.11.1)}
 \def\lheader{\mainfont\folio\hfil{\sc\runninghead}\hfil}
 \def\rheader{\hfil{\sc\runninghead}\hfil\mainfont\folio}
 
@@ -74,7 +74,7 @@
 \vskip 6pt
 \centerline{\sectionfont Mini-indexes for Literate Go Programs}
 \vskip 18pt
-\centerline{(Version 0.11.0)}
+\centerline{(Version 0.11.1)}
 \vskip 24pt
 \centerline{\authorfont modeled on Knuth's {\ttitlefont CTWILL}}
 \vfill
@@ -209,8 +209,7 @@ gtwill-twinx file.tex ... > index.tex
 \cw{gtwill} takes the arguments and flags of \cw{gweave}---the \cw{.gw} and
 \cw{.ch} may be omitted, \cw{-o} chooses the output directory, \cw{-version}
 prints the version---and one more, \cw{-P}, for proofmode (see below). A bare
-\cw{foo} reads \cw{foo.gw}, or an old-style \cw{foo.w} if that is all there is,
-as \cw{gweave} does. Besides
+\cw{foo} reads \cw{foo.gw}, as \cw{gweave} does. Besides
 \cw{foo.tex} it writes \cw{foo.aux}, which records the web's own definitions
 in a form that other webs can read. The woven file begins with \cw{\bs input
 gtwimac}, which loads \cw{gwebmac}; a stray \cw{\bs input gwebmac} in the limbo is

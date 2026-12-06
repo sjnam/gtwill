@@ -66,7 +66,7 @@
   \medskip\noindent}
 
 %---running heads, in the manner of cwebman ---
-\def\runninghead{{\ninett GTWILL} 사용자 설명서 (버전 0.11.0)}
+\def\runninghead{{\ninett GTWILL} 사용자 설명서 (버전 0.11.1)}
 \def\lheader{\mainfont\folio\hfil{\eightrm\eightgt\runninghead}\hfil}
 \def\rheader{\hfil{\eightrm\eightgt\runninghead}\hfil\mainfont\folio}
 
@@ -78,7 +78,7 @@
 \vskip 6pt
 \centerline{\chapterfont 문학적 Go 프로그램을 위한 미니 색인}
 \vskip 18pt
-\centerline{(버전 0.11.0)}
+\centerline{(버전 0.11.1)}
 \vskip 24pt
 \centerline{\authorfont 크누스의 {\ttitlefont CTWILL}을 본떠 만들다}
 \vfill
@@ -208,8 +208,8 @@ gtwill-twinx file.tex ... > index.tex
 명령 \cw{gtwill}은 \cw{gweave}의 인자와 플래그를 그대로 받는다. 확장자
 \cw{.gw}와 \cw{.ch}는 빼도 되고, 옵션 \cw{-o}는 출력 디렉터리를 고르고,
 \cw{-version}은 버전을 찍는다. 여기에 교정 모드를 위한 \cw{-P}가 하나 더 있다(아래
-참고). 확장자 없이 \cw{foo}라고만 하면 \cw{gweave}처럼 \cw{foo.gw}를 읽고, 그것이
-없고 예전 방식의 \cw{foo.w}만 있으면 그것을 읽는다. 명령 \cw{gtwill}은 \cw{foo.tex} 말고도 \cw{foo.aux}를 쓴다. 이 파일은 웹
+참고). 확장자 없이 \cw{foo}라고만 하면 \cw{gweave}처럼 \cw{foo.gw}를 읽는다.
+명령 \cw{gtwill}은 \cw{foo.tex} 말고도 \cw{foo.aux}를 쓴다. 이 파일은 웹
 자신의 정의를 다른 웹이 읽을 수 있는 꼴로 적어 둔다. 짜낸 파일은 \cw{\bs input
 gtwimac}으로 시작하고, 매크로 파일 \cw{gtwimac.tex}이 \cw{gwebmac}을 불러들인다.
 림보에 \cw{\bs input gwebmac}이 따로 있으면 빼 버린다.

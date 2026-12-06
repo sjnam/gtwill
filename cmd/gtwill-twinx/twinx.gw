@@ -3,7 +3,7 @@
 \def\topofcontents{\null\vfill
   \centerline{\titlefont The {\ttitlefont GTWILL-TWINX} program}
   \vskip 15pt
-  \centerline{(GTWILL Version 0.11.0)}
+  \centerline{(GTWILL Version 0.11.1)}
   \vfill}
 \def\botofcontents{\vfill\centerline{\smallfont
   Soojin Nam, 2026. Released into the public domain.}}

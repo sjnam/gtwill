@@ -10,18 +10,18 @@ on it but defined elsewhere. Apply it the CWEB way:
 where gweave.gw is cmd/gweave/gweave.gw of the GWEB release pinned in go.mod.
 
 @x limbo
-\def\title{GWEAVE (Version 0.11.0)}
+\def\title{GWEAVE (Version 0.11.1)}
 \def\topofcontents{\null\vfill
   \centerline{\titlefont The {\ttitlefont GWEAVE} processor}
   \vskip 15pt
-  \centerline{(Version 0.11.0)}
+  \centerline{(Version 0.11.1)}
   \vfill}
 @y
-\def\title{GTWILL (Version 0.11.0)}
+\def\title{GTWILL (Version 0.11.1)}
 \def\topofcontents{\null\vfill
   \centerline{\titlefont The {\ttitlefont GTWILL} processor}
   \vskip 15pt
-  \centerline{(Version 0.11.0)}
+  \centerline{(Version 0.11.1)}
   \vfill}
 @z
 
@@ -30,7 +30,7 @@ where gweave.gw is cmd/gweave/gweave.gw of the GWEB release pinned in go.mod.
 This is the command-line front end of \.{gweave}; the weave engine it drives is
 defined in the second half of this web. The input may be named with or without
 its \.{.gw} extension, as \.{CWEB}'s may without \.{.w}: \.{gweave wc} reads
-\.{wc.gw}, or an old-style \.{wc.w} if that is all there is (see |WebFile|). The woven document
+\.{wc.gw} (see |DefaultExt|). The woven document
 is written to the input's base name with a \.{.tex} extension; process it with a
 \TEX/ engine that can find \.{gwebmac.tex} to produce a {\sc PDF}.
 @y
@@ -49,7 +49,7 @@ reprinted in {\sl Digital Typography\/} (1999), 225--245.
 
 The version number parallels that of the \.{gweave} it is built from. The
 input may be named with or without its \.{.gw} extension (\.{gtwill foo} reads
-\.{foo.gw}, or an old-style \.{foo.w} if that is all there is), and the woven document
+\.{foo.gw}), and the woven document
 is written to the input's base name with a \.{.tex} extension, exactly as with
 \.{gweave}; process it with a \TEX/ engine that can find \.{gtwimac.tex} (which
 loads \.{gwebmac.tex}) to produce a {\sc PDF}.
@@ -299,7 +299,7 @@ func usage() {
 report, and writes the woven \TEX/.
 @<Weave the web and write the \TEX/@>=
 func run(input, changeFile, outDir string) error {
-	input = common.WebFile(input)
+	input = common.DefaultExt(input, ".gw")
 	changeFile = common.DefaultExt(changeFile, ".ch")
 	w, err := common.ParseWithChange(input, changeFile)
 	if err != nil {
@@ -337,7 +337,7 @@ default title, and the stem of \.{foo.bux}), and where to look for the
 \.{.bux} files.
 @<Weave the web and write the \TEX/@>=
 func run(input, changeFile, outDir string, proof bool) error {
-	input = common.WebFile(input)
+	input = common.DefaultExt(input, ".gw")
 	changeFile = common.DefaultExt(changeFile, ".ch")
 	w, err := common.ParseWithChange(input, changeFile)
 	if err != nil {
