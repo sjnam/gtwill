@@ -1,7 +1,5 @@
 # GTWILL — mini-indexes for literate Go
 
-[![License: Unlicense](https://img.shields.io/badge/license-Unlicense-blue.svg)](LICENSE)
-
 **GTWILL** is the [GWEB](https://github.com/sjnam/gweb) counterpart of Donald
 Knuth's **CTWILL**. It weaves a `.gw` file as `gweave` does, but sets the pages in
 facing pairs, with a **mini-index** at the foot of every right-hand page: the
@@ -63,4 +61,4 @@ GWEB's `gweave.gw`. Read its listing with `make doc`.
 
 ## License
 
-Public domain, under [the Unlicense](LICENSE).
+Public domain
