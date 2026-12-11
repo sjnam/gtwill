@@ -92,7 +92,7 @@ manual: gweb
 
 manual-ko: gweb
 	mkdir -p build
-	cd build && $(TEXPATH) $(LUATEX) -interaction=nonstopmode ../gtwillman-ko.tex >/dev/null; \
+	cd build && $(TEXPATH) $(LUATEX) -interaction=nonstopmode ../korean/gtwillman-ko.tex >/dev/null; \
 		echo "build/gtwillman-ko.pdf: `grep -ac 'Overfull\|Underfull\|Error\|Missing\|Undefined' gtwillman-ko.log` warnings"
 
 clean:
