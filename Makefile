@@ -34,8 +34,10 @@ gweb: go.mod
 	ln -sfn "$$($(GO) list -m -f '{{.Dir}}' github.com/sjnam/gweb)" gweb
 
 # gtangle names its output after the master, so gweave.go becomes gtwill.go. It
-# runs in cmd/gtwill so that the //line directives point at the right files.
+# runs in cmd/gtwill so that the //line directives point at the right files. That
+# directory holds nothing but generated files, so a fresh clone does not have it.
 generate tangle: gweb
+	mkdir -p cmd/gtwill
 	cd cmd/gtwill && $(GTANGLE) -o . ../../gweb/cmd/gweave/gweave.gw ../../gtwill.ch
 	mv cmd/gtwill/gweave.go cmd/gtwill/gtwill.go
 	mv cmd/gtwill/gweave_test.go cmd/gtwill/gtwill_test.go
