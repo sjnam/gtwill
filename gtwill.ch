@@ -10,18 +10,18 @@ on it but defined elsewhere. Apply it the CWEB way:
 where gweave.gw is cmd/gweave/gweave.gw of the GWEB release pinned in go.mod.
 
 @x limbo
-\def\title{GWEAVE (Version 0.12.0)}
+\def\title{GWEAVE (Version 0.12.1)}
 \def\topofcontents{\null\vfill
   \centerline{\titlefont The {\ttitlefont GWEAVE} processor}
   \vskip 15pt
-  \centerline{(Version 0.12.0)}
+  \centerline{(Version 0.12.1)}
   \vfill}
 @y
-\def\title{GTWILL (Version 0.12.0)}
+\def\title{GTWILL (Version 0.12.1)}
 \def\topofcontents{\null\vfill
   \centerline{\titlefont The {\ttitlefont GTWILL} processor}
   \vskip 15pt
-  \centerline{(Version 0.12.0)}
+  \centerline{(Version 0.12.1)}
   \vfill}
 @z
 
