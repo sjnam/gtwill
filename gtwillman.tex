@@ -62,7 +62,7 @@
   \medskip\noindent}
 
 %---running heads, in the manner of cwebman ---
-\def\runninghead{{\ninett GTWILL} USER MANUAL (VERSION 0.11.2)}
+\def\runninghead{{\ninett GTWILL} USER MANUAL (VERSION 0.12.0)}
 \def\lheader{\mainfont\folio\hfil{\sc\runninghead}\hfil}
 \def\rheader{\hfil{\sc\runninghead}\hfil\mainfont\folio}
 
@@ -74,7 +74,7 @@
 \vskip 6pt
 \centerline{\sectionfont Mini-indexes for Literate Go Programs}
 \vskip 18pt
-\centerline{(Version 0.11.2)}
+\centerline{(Version 0.12.0)}
 \vskip 24pt
 \centerline{\authorfont modeled on Knuth's {\ttitlefont CTWILL}}
 \vfill
@@ -202,14 +202,16 @@ like any other.
 
 \chapter{Running the programs}
 \begincode
-gtwill [-P] [-o dir] [-gotypes] file[.gw] [change[.ch]]
+gtwill [-P] [-o dir] [-gotypes=false] file[.gw] [change[.ch]]
 gtwill-refsort < file.mref > file.smref
 gtwill-twinx file.tex ... > index.tex
 |endcode
 \cw{gtwill} takes the arguments and flags of \cw{gweave}---the \cw{.gw} and
-\cw{.ch} may be omitted, \cw{-o} chooses the output directory, \cw{-gotypes}
-asks the \GO/ type checker which names are types and constants, \cw{-version}
-prints the version---and one more, \cw{-P}, for proofmode (see below). A bare
+\cw{.ch} may be omitted, \cw{-o} chooses the output directory,
+\cw{-gotypes=false} turns off the \GO/ type checker, \cw{-version}
+prints the version---and one more, \cw{-P}, for proofmode (see below). Like
+\cw{gweave}, it asks the type checker which names are types and constants, if
+\cw{gtangle} has already written the \GO/ beside the web; so tangle first. A bare
 \cw{foo} reads \cw{foo.gw}, as \cw{gweave} does. Besides
 \cw{foo.tex} it writes \cw{foo.aux}, which records the web's own definitions
 in a form that other webs can read. The woven file begins with \cw{\bs input

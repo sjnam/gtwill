@@ -10,18 +10,18 @@ on it but defined elsewhere. Apply it the CWEB way:
 where gweave.gw is cmd/gweave/gweave.gw of the GWEB release pinned in go.mod.
 
 @x limbo
-\def\title{GWEAVE (Version 0.11.2)}
+\def\title{GWEAVE (Version 0.12.0)}
 \def\topofcontents{\null\vfill
   \centerline{\titlefont The {\ttitlefont GWEAVE} processor}
   \vskip 15pt
-  \centerline{(Version 0.11.2)}
+  \centerline{(Version 0.12.0)}
   \vfill}
 @y
-\def\title{GTWILL (Version 0.11.2)}
+\def\title{GTWILL (Version 0.12.0)}
 \def\topofcontents{\null\vfill
   \centerline{\titlefont The {\ttitlefont GTWILL} processor}
   \vskip 15pt
-  \centerline{(Version 0.11.2)}
+  \centerline{(Version 0.12.0)}
   \vfill}
 @z
 
@@ -59,11 +59,12 @@ loads \.{gwebmac.tex}) to produce a {\sc PDF}.
 @ The entry point parses the flags and arguments and dispatches to |run|. With
 \.{-version} it just prints the version; otherwise it prints a one-line banner
 to the standard error, in the style of \.{CWEB}, before processing. The flag
-\.{-gotypes} is explained with the type checker it calls in, below.
+\.{-gotypes}, on unless you say \.{-gotypes=false}, is explained with the type
+checker it calls in, below.
 @<The command's entry point@>=
 func main() {
 	outDir := flag.String("o", "", "output directory (default: input file's directory)")
-	goTypes := flag.Bool("gotypes", false, "ask the Go type checker for types and imported constants")
+	goTypes := flag.Bool("gotypes", true, "ask the Go type checker for types and imported constants")
 	showVersion := flag.Bool("version", false, "print version and exit")
 	flag.Usage = usage
 	flag.Parse()
@@ -85,7 +86,7 @@ func main() {
 @ Usage.
 @<Print a usage message@>=
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: gweave [-o dir] [-gotypes] file[.gw] [change[.ch]]")
+	fmt.Fprintln(os.Stderr, "usage: gweave [-o dir] [-gotypes=false] file[.gw] [change[.ch]]")
 	flag.PrintDefaults()
 }
 @y
@@ -264,12 +265,12 @@ outbursts of new code.)
 @ The entry point parses the flags and arguments and dispatches to |run|. With
 \.{-version} it just prints the version; otherwise it prints a one-line banner
 to the standard error, in the style of \.{CWEB}, before processing. The flag
-\.{-gotypes} is explained with the type checker it calls in, below; the flag
-\.{-P} asks for proofmode.
+\.{-gotypes}, on unless you say \.{-gotypes=false}, is explained with the type
+checker it calls in, below; the flag \.{-P} asks for proofmode.
 @<The command's entry point@>=
 func main() {
 	outDir := flag.String("o", "", "output directory (default: input file's directory)")
-	goTypes := flag.Bool("gotypes", false, "ask the Go type checker for types and imported constants")
+	goTypes := flag.Bool("gotypes", true, "ask the Go type checker for types and imported constants")
 	proof := flag.Bool("P", false, "proofmode: \\input gtproofmac instead of gtwimac")
 	showVersion := flag.Bool("version", false, "print version and exit")
 	flag.Usage = usage
@@ -292,7 +293,7 @@ func main() {
 @ Usage.
 @<Print a usage message@>=
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: gtwill [-P] [-o dir] [-gotypes] file[.gw] [change[.ch]]")
+	fmt.Fprintln(os.Stderr, "usage: gtwill [-P] [-o dir] [-gotypes=false] file[.gw] [change[.ch]]")
 	flag.PrintDefaults()
 }
 @z
@@ -1647,7 +1648,8 @@ just |var| when it has no idea. The guess is made on the value's form alone: a
 literal has its default type, a composite literal its stated one, |make(T, n)|
 gives~|T| and |new(T)| gives |*T|, a conversion |T(x)| gives~|T|, and a function
 literal gives its signature. Anything else---a call, an expression, a
-|range|---would take a type checker, which we do not have.
+|range|---would take the type checker, which we ask only for the names of types
+and constants.
 @<The mini-index functions@>=
 func (wv *Weaver) inferCode(toks []token, s, idx, count int) string {
 	if f := nextSignificant(toks, s); f >= 0 && toks[f].kind == tkKeyword && toks[f].text == "range" {
@@ -1657,12 +1659,7 @@ func (wv *Weaver) inferCode(toks []token, s, idx, count int) string {
 	if !ok {
 		return "var"
 	}
-	var sig []int
-	for i := a; i < b; i++ {
-		if toks[i].kind != tkSpace && toks[i].kind != tkNewline && toks[i].kind != tkComment {
-			sig = append(sig, i)
-		}
-	}
+	@<Gather in |sig| the significant tokens of the value@>
 	if len(sig) == 0 {
 		return "var"
 	}
@@ -1693,6 +1690,16 @@ func (wv *Weaver) inferCode(toks []token, s, idx, count int) string {
 		}
 	}
 	return "var"
+}
+
+@ The value runs from |a| to |b|; its spaces, newlines, and comments say nothing
+about its type.
+@<Gather in |sig| the significant tokens of the value@>=
+var sig []int
+for i := a; i < b; i++ {
+	if toks[i].kind != tkSpace && toks[i].kind != tkNewline && toks[i].kind != tkComment {
+		sig = append(sig, i)
+	}
 }
 
 @ An untyped constant has a default type, |int|, |float64|, |complex128|,
@@ -1784,6 +1791,12 @@ func TestWeaveSectionClosesConditional(t *testing.T) {
 	if err := run(filepath.Join(dir, "m.gw"), "", "", true); err != nil {
 @y
 	if err := run(filepath.Join(dir, "m.gw"), "", "", true, false); err != nil {
+@z
+
+@x and so it does here
+	if err := run(filepath.Join(root, "all.gw"), "", "", true); err != nil {
+@y
+	if err := run(filepath.Join(root, "all.gw"), "", "", true, false); err != nil {
 @z
 
 @x the macro package is gtwimac

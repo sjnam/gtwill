@@ -39,6 +39,7 @@ generate tangle: gweb
 	cd cmd/gtwill && $(GTANGLE) -o . ../../gweb/cmd/gweave/gweave.gw ../../gtwill.ch
 	mv cmd/gtwill/gweave.go cmd/gtwill/gtwill.go
 	mv cmd/gtwill/gweave_test.go cmd/gtwill/gtwill_test.go
+	ln -sfn ../../gweb/cmd/gweave/gweave.gw cmd/gtwill/gweave.gw
 	cd cmd/gtwill-refsort && $(GTANGLE) refsort.gw
 	cd cmd/gtwill-twinx && $(GTANGLE) twinx.gw
 
@@ -62,9 +63,12 @@ uninstall:
 	@for c in $(CMDS); do rm -f "$$($(GO) env GOPATH)/bin/$$c"; done
 
 # The listings, woven the ordinary way: gtwill's with its changed sections starred.
-doc: gweb
+# The weavers ask the Go type checker about the Go beside a web, and there is none
+# beside the master in the module cache; so gtwill's listings, here and in selfdoc,
+# are woven from the link to it that generate leaves beside gtwill.go.
+doc: generate
 	mkdir -p build
-	$(GWEAVE) -o build gweb/cmd/gweave/gweave.gw gtwill.ch
+	$(GWEAVE) -o build cmd/gtwill/gweave.gw gtwill.ch
 	$(GWEAVE) -o build cmd/gtwill-refsort/refsort.gw
 	$(GWEAVE) -o build cmd/gtwill-twinx/twinx.gw
 	cd build && for j in gweave refsort twinx; do \
@@ -75,7 +79,7 @@ doc: gweb
 # gtwill, a first TeX pass, gtwill-refsort, and the second pass.
 selfdoc: build
 	mkdir -p build/self
-	$(BIN)/gtwill -o build/self gweb/cmd/gweave/gweave.gw gtwill.ch
+	$(BIN)/gtwill -o build/self cmd/gtwill/gweave.gw gtwill.ch
 	cd build/self && rm -f gweave.smref && \
 		$(TEXPATH) $(LUATEX) -interaction=nonstopmode gweave.tex >/dev/null && \
 		../../$(BIN)/gtwill-refsort < gweave.mref > gweave.smref && \
@@ -97,6 +101,6 @@ manual-ko: gweb
 
 clean:
 	rm -rf $(BIN) build
-	rm -f cmd/gtwill/gtwill.go cmd/gtwill/gtwill_test.go cmd/gtwill/gweave.go cmd/gtwill/gweave_test.go
+	rm -f cmd/gtwill/gtwill.go cmd/gtwill/gtwill_test.go cmd/gtwill/gweave.go cmd/gtwill/gweave_test.go cmd/gtwill/gweave.gw
 	rm -f cmd/gtwill-refsort/refsort.go cmd/gtwill-refsort/refsort_test.go
 	rm -f cmd/gtwill-twinx/twinx.go cmd/gtwill-twinx/twinx_test.go

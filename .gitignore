@@ -12,3 +12,4 @@
 /cmd/gtwill/*.go
 /cmd/gtwill-refsort/*.go
 /cmd/gtwill-twinx/*.go
+/cmd/gtwill/gweave.gw
