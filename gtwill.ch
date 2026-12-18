@@ -10,18 +10,18 @@ on it but defined elsewhere. Apply it the CWEB way:
 where gweave.gw is cmd/gweave/gweave.gw of the GWEB release pinned in go.mod.
 
 @x limbo
-\def\title{GWEAVE (Version 0.11.1)}
+\def\title{GWEAVE (Version 0.11.2)}
 \def\topofcontents{\null\vfill
   \centerline{\titlefont The {\ttitlefont GWEAVE} processor}
   \vskip 15pt
-  \centerline{(Version 0.11.1)}
+  \centerline{(Version 0.11.2)}
   \vfill}
 @y
-\def\title{GTWILL (Version 0.11.1)}
+\def\title{GTWILL (Version 0.11.2)}
 \def\topofcontents{\null\vfill
   \centerline{\titlefont The {\ttitlefont GTWILL} processor}
   \vskip 15pt
-  \centerline{(Version 0.11.1)}
+  \centerline{(Version 0.11.2)}
   \vfill}
 @z
 
@@ -58,10 +58,12 @@ loads \.{gwebmac.tex}) to produce a {\sc PDF}.
 @x the manual goes before the entry point
 @ The entry point parses the flags and arguments and dispatches to |run|. With
 \.{-version} it just prints the version; otherwise it prints a one-line banner
-to the standard error, in the style of \.{CWEB}, before processing.
+to the standard error, in the style of \.{CWEB}, before processing. The flag
+\.{-gotypes} is explained with the type checker it calls in, below.
 @<The command's entry point@>=
 func main() {
 	outDir := flag.String("o", "", "output directory (default: input file's directory)")
+	goTypes := flag.Bool("gotypes", false, "ask the Go type checker for types and imported constants")
 	showVersion := flag.Bool("version", false, "print version and exit")
 	flag.Usage = usage
 	flag.Parse()
@@ -74,7 +76,7 @@ func main() {
 		os.Exit(2)
 	}
 	fmt.Fprintf(os.Stderr, "This is GWEAVE, Version %s\n", common.Version)
-	if err := run(flag.Arg(0), flag.Arg(1), *outDir); err != nil {
+	if err := run(flag.Arg(0), flag.Arg(1), *outDir, *goTypes); err != nil {
 		fmt.Fprintln(os.Stderr, "gweave:", err)
 		os.Exit(1)
 	}
@@ -83,7 +85,7 @@ func main() {
 @ Usage.
 @<Print a usage message@>=
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: gweave [-o dir] file[.gw] [change[.ch]]")
+	fmt.Fprintln(os.Stderr, "usage: gweave [-o dir] [-gotypes] file[.gw] [change[.ch]]")
 	flag.PrintDefaults()
 }
 @y
@@ -262,10 +264,12 @@ outbursts of new code.)
 @ The entry point parses the flags and arguments and dispatches to |run|. With
 \.{-version} it just prints the version; otherwise it prints a one-line banner
 to the standard error, in the style of \.{CWEB}, before processing. The flag
+\.{-gotypes} is explained with the type checker it calls in, below; the flag
 \.{-P} asks for proofmode.
 @<The command's entry point@>=
 func main() {
 	outDir := flag.String("o", "", "output directory (default: input file's directory)")
+	goTypes := flag.Bool("gotypes", false, "ask the Go type checker for types and imported constants")
 	proof := flag.Bool("P", false, "proofmode: \\input gtproofmac instead of gtwimac")
 	showVersion := flag.Bool("version", false, "print version and exit")
 	flag.Usage = usage
@@ -279,7 +283,7 @@ func main() {
 		os.Exit(2)
 	}
 	fmt.Fprintf(os.Stderr, "This is GTWILL, Version %s\n", common.Version)
-	if err := run(flag.Arg(0), flag.Arg(1), *outDir, *proof); err != nil {
+	if err := run(flag.Arg(0), flag.Arg(1), *outDir, *goTypes, *proof); err != nil {
 		fmt.Fprintln(os.Stderr, "gtwill:", err)
 		os.Exit(1)
 	}
@@ -288,7 +292,7 @@ func main() {
 @ Usage.
 @<Print a usage message@>=
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: gtwill [-P] [-o dir] file[.gw] [change[.ch]]")
+	fmt.Fprintln(os.Stderr, "usage: gtwill [-P] [-o dir] [-gotypes] file[.gw] [change[.ch]]")
 	flag.PrintDefaults()
 }
 @z
@@ -296,9 +300,10 @@ func usage() {
 @x run
 @ |run| supplies the default \.{.gw} (and \.{.ch}) extension, parses the web
 (applying a change file if given), prints any warnings and a short progress
-report, and writes the woven \TEX/.
+report, and writes the woven \TEX/. With |goTypes| it first lets the \GO/ type
+checker add to the weaver's formats.
 @<Weave the web and write the \TEX/@>=
-func run(input, changeFile, outDir string) error {
+func run(input, changeFile, outDir string, goTypes bool) error {
 	input = common.DefaultExt(input, ".gw")
 	changeFile = common.DefaultExt(changeFile, ".ch")
 	w, err := common.ParseWithChange(input, changeFile)
@@ -322,7 +327,11 @@ func run(input, changeFile, outDir string) error {
 	}
 	defer f.Close()
 
-	if err := New(w).Weave(f); err != nil {
+	wv := New(w)
+	if goTypes {
+		@<Format the types and constants that the \GO/ type checker finds@>
+	}
+	if err := wv.Weave(f); err != nil {
 		return err
 	}
 	fmt.Printf("gweave: wrote %s\n", outPath)
@@ -331,12 +340,13 @@ func run(input, changeFile, outDir string) error {
 @y
 @ |run| supplies the default \.{.gw} (and \.{.ch}) extension, parses the web
 (applying a change file if given), prints any warnings and a short progress
-report, and writes the woven \TEX/ and the \.{.aux} file. Before weaving it tells
+report, and writes the woven \TEX/ and the \.{.aux} file. With |goTypes| it first
+lets the \GO/ type checker add to the weaver's formats. Before weaving it tells
 the mini-index machinery whether we are in proofmode, the job's name (the
 default title, and the stem of \.{foo.bux}), and where to look for the
 \.{.bux} files.
 @<Weave the web and write the \TEX/@>=
-func run(input, changeFile, outDir string, proof bool) error {
+func run(input, changeFile, outDir string, goTypes, proof bool) error {
 	input = common.DefaultExt(input, ".gw")
 	changeFile = common.DefaultExt(changeFile, ".ch")
 	w, err := common.ParseWithChange(input, changeFile)
@@ -362,6 +372,9 @@ func run(input, changeFile, outDir string, proof bool) error {
 	defer f.Close()
 
 	wv := New(w)
+	if goTypes {
+		@<Format the types and constants that the \GO/ type checker finds@>
+	}
 	wv.tw.proof = proof
 	wv.tw.job = base
 	wv.tw.dirs = []string{outDir, filepath.Dir(input), "."}
@@ -394,6 +407,12 @@ auxPath := filepath.Join(outDir, base+".aux")
 if err := os.WriteFile(auxPath, []byte(aux.String()), 0o644); err != nil {
 	return err
 }
+@z
+
+@x the type checker's warning comes from gtwill
+	fmt.Fprintln(os.Stderr, "gweave: warning: -gotypes:", err)
+@y
+	fmt.Fprintln(os.Stderr, "gtwill: warning: -gotypes:", err)
 @z
 
 @x the weave engine's skeleton
@@ -1759,6 +1778,12 @@ func TestWeaveSectionClosesConditional(t *testing.T) {
 		t.Errorf("want 1 closing \\fi, got %d:\n%s", fis, out)
 	}
 }
+@z
+
+@x run takes the proofmode too
+	if err := run(filepath.Join(dir, "m.gw"), "", "", true); err != nil {
+@y
+	if err := run(filepath.Join(dir, "m.gw"), "", "", true, false); err != nil {
 @z
 
 @x the macro package is gtwimac

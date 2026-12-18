@@ -22,7 +22,7 @@ LUATEX  ?= luatex
 TEXMF   ?= $(shell kpsewhich -var-value TEXMFHOME 2>/dev/null)
 MACROS  := gtwimac.tex gtproofmac.tex gtwinxmac.tex
 CMDS    := gtwill gtwill-refsort gtwill-twinx
-TEXPATH := TEXINPUTS="$(CURDIR):$(CURDIR)/gweb:"
+TEXPATH := TEXINPUTS="$(CURDIR):$(CURDIR)/gweb:$(CURDIR)/gweb/korean:"
 
 .PHONY: all build generate tangle test install uninstall doc selfdoc manual manual-ko clean
 
@@ -84,7 +84,7 @@ selfdoc: build
 
 # The user manual, formatted like GWEB's gwebman.tex, and its Korean translation.
 # Both are set by luatex, with luatexko and the Noto CJK KR fonts of GWEB's
-# hangulfont.tex: the English one shows a line of Korean too.
+# korean/hangulfont.tex: the English one shows a line of Korean too.
 manual: gweb
 	mkdir -p build
 	cd build && $(TEXPATH) $(LUATEX) -interaction=nonstopmode ../gtwillman.tex >/dev/null; \
