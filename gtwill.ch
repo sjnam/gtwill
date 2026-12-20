@@ -10,25 +10,25 @@ on it but defined elsewhere. Apply it the CWEB way:
 where gweave.gw is cmd/gweave/gweave.gw of the GWEB release pinned in go.mod.
 
 @x limbo
-\def\title{GWEAVE (Version 0.12.1)}
+\def\title{GWEAVE (Version 0.13.0)}
 \def\topofcontents{\null\vfill
   \centerline{\titlefont The {\ttitlefont GWEAVE} processor}
   \vskip 15pt
-  \centerline{(Version 0.12.1)}
+  \centerline{(Version 0.13.0)}
   \vfill}
 @y
-\def\title{GTWILL (Version 0.12.1)}
+\def\title{GTWILL (Version 0.13.0)}
 \def\topofcontents{\null\vfill
   \centerline{\titlefont The {\ttitlefont GTWILL} processor}
   \vskip 15pt
-  \centerline{(Version 0.12.1)}
+  \centerline{(Version 0.13.0)}
   \vfill}
 @z
 
 @x section 1
 @** Processor gweave.
 This is the command-line front end of \.{gweave}; the weave engine it drives is
-defined in the second half of this web. The input may be named with or without
+defined in the chapters after it. The input may be named with or without
 its \.{.gw} extension, as \.{CWEB}'s may without \.{.w}: \.{gweave wc} reads
 \.{wc.gw} (see |DefaultExt|). The woven document
 is written to the input's base name with a \.{.tex} extension; process it with a
@@ -60,7 +60,7 @@ loads \.{gwebmac.tex}) to produce a {\sc PDF}.
 \.{-version} it just prints the version; otherwise it prints a one-line banner
 to the standard error, in the style of \.{CWEB}, before processing. The flag
 \.{-gotypes}, on unless you say \.{-gotypes=false}, is explained with the type
-checker it calls in, below.
+checker it calls in, in the last chapter before the tests.
 @<The command's entry point@>=
 func main() {
 	outDir := flag.String("o", "", "output directory (default: input file's directory)")
@@ -83,7 +83,8 @@ func main() {
 	}
 }
 
-@ Usage.
+@ This is what you see when the arguments make no sense. The exit status is then 2,
+the same that the package |flag| gives after an option it does not know.
 @<Print a usage message@>=
 func usage() {
 	fmt.Fprintln(os.Stderr, "usage: gweave [-o dir] [-gotypes=false] file[.gw] [change[.ch]]")
@@ -266,7 +267,7 @@ outbursts of new code.)
 \.{-version} it just prints the version; otherwise it prints a one-line banner
 to the standard error, in the style of \.{CWEB}, before processing. The flag
 \.{-gotypes}, on unless you say \.{-gotypes=false}, is explained with the type
-checker it calls in, below; the flag \.{-P} asks for proofmode.
+checker it calls in, in a chapter near the end; the flag \.{-P} asks for proofmode.
 @<The command's entry point@>=
 func main() {
 	outDir := flag.String("o", "", "output directory (default: input file's directory)")
@@ -290,7 +291,8 @@ func main() {
 	}
 }
 
-@ Usage.
+@ This is what you see when the arguments make no sense. The exit status is then 2,
+the same that the package |flag| gives after an option it does not know.
 @<Print a usage message@>=
 func usage() {
 	fmt.Fprintln(os.Stderr, "usage: gtwill [-P] [-o dir] [-gotypes=false] file[.gw] [change[.ch]]")
@@ -408,12 +410,6 @@ auxPath := filepath.Join(outDir, base+".aux")
 if err := os.WriteFile(auxPath, []byte(aux.String()), 0o644); err != nil {
 	return err
 }
-@z
-
-@x the type checker's warning comes from gtwill
-	fmt.Fprintln(os.Stderr, "gweave: warning: -gotypes:", err)
-@y
-	fmt.Fprintln(os.Stderr, "gtwill: warning: -gotypes:", err)
 @z
 
 @x the weave engine's skeleton
@@ -559,12 +555,18 @@ head := func(name string) string {
 	case tkTeXCS:
 		return "$\\" + texControlSeq(name) + "$" // its macro assumes math mode
 	case tkBuiltin:
-		return "\\KW{" + escIdent(name) + "}" // a defined type: bold, as cweave's \&
+		return "\\KW{" + escIdent(name) + "}" // a defined type: bold, as \.{cweave}'s \.{\\\&}
 	}
 	return "\\ID{" + escIdent(name) + "}"
 }
 @y
 head := wv.indexHead // a mini-index entry heads its name the same way
+@z
+
+@x the type checker's warning comes from gtwill
+	fmt.Fprintln(os.Stderr, "gweave: warning: -gotypes:", err)
+@y
+	fmt.Fprintln(os.Stderr, "gtwill: warning: -gotypes:", err)
 @z
 
 @x the new part goes before the tests
@@ -670,7 +672,9 @@ for _, s := range w.Sections {
 
 @ |extractTwillOps| removes the operations from a section's commentary or code,
 returning what is left and the operations themselves. A doubled \.{@@@@} is an
-at-sign and is left alone, as is every other control code. An operation is
+at-sign and is left alone, as is every other control code; but within an
+operation it becomes the one \.{@@} it stands for, as in a \.{.bux} file, since
+\.{gweave} will not see that text again. An operation is
 written in a line by itself as often as not, so when its removal leaves its line
 blank the line goes too, by the rule that \.{gweave} applies to an index entry
 (see |closeUpBlankedLine|): in commentary a blank line would end the paragraph.
@@ -691,7 +695,7 @@ func extractTwillOps(s string) (string, []twillOp) {
 				b.WriteString(s[i:]) // unterminated: leave it for the reader to see
 				return b.String(), ops
 			}
-			ops = append(ops, twillOp{code: d, text: s[i+2 : i+2+end]})
+			ops = append(ops, twillOp{code: d, text: strings.ReplaceAll(s[i+2:i+2+end], "@@@@", "@@")})
 			i = closeUpBlankedLine(b.String(), s, i+2+end+2)
 		case '%', 'r', 'R':
 			ops = append(ops, twillOp{code: d | 0x20}) // \.R is \.r
@@ -1066,7 +1070,7 @@ func (wv *Weaver) indexHead(name string) string {
 	case tkTeXCS:
 		return "$\\" + texControlSeq(name) + "$" // its macro assumes math mode
 	case tkBuiltin:
-		return "\\KW{" + escIdent(name) + "}" // a defined type: bold, as cweave's \&
+		return "\\KW{" + escIdent(name) + "}" // a defined type: bold, as \.{cweave}'s \.{\\\&}
 	}
 	return "\\ID{" + escIdent(name) + "}"
 }
@@ -1759,8 +1763,8 @@ func TestWeaveSectionClosesConditional(t *testing.T) {
 	for _, m := range []string{`\M{`, `\N{`, `\Ms{`, `\Ns{`} {
 		opens += strings.Count(out, m)
 	}
-	// Each headline opens one \ifon that a \fi closes; the back matter's \ifsecs
-	// bookmark block adds one more balanced \fi.
+	// Each headline opens one \.{\\ifon} that a \.{\\fi} closes; the back matter's \.{\\ifsecs}
+	// bookmark block adds one more balanced \.{\\fi}.
 	if fis := strings.Count(out, "\n\\fi\n"); fis != opens+1 {
 		t.Errorf("want %d closing \\fi, got %d:\n%s", opens+1, fis, out)
 	}
@@ -1780,7 +1784,7 @@ func TestWeaveSectionClosesConditional(t *testing.T) {
 	if fis := strings.Count(out, "\n}\\FI\n"); fis != opens {
 		t.Errorf("want %d closing \\FI, got %d:\n%s", opens, fis, out)
 	}
-	// The back matter's \ifsecs bookmark block has a balanced \fi of its own.
+	// The back matter's \.{\\ifsecs} bookmark block has a balanced \.{\\fi} of its own.
 	if fis := strings.Count(out, "\n\\fi\n"); fis != 1 {
 		t.Errorf("want 1 closing \\fi, got %d:\n%s", fis, out)
 	}
@@ -1801,7 +1805,7 @@ func TestWeaveSectionClosesConditional(t *testing.T) {
 
 @x the macro package is gtwimac
 func TestWeaveInjectsGwebmac(t *testing.T) {
-	// gweave supplies \.{\\input} gwebmac; the .gw file need not.
+	// \.{gweave} supplies \.{\\input gwebmac}; the \.{.gw} file need not.
 	out := weaveString(t, "@@ x\n@@c\npackage main\n")
 	if !strings.HasPrefix(out, "\\input gwebmac\n") {
 		t.Errorf("woven output should start with \\input gwebmac, got:\n%.30q", out)
@@ -1814,12 +1818,12 @@ func TestWeaveInjectsGwebmac(t *testing.T) {
 }
 @y
 func TestWeaveInjectsGwebmac(t *testing.T) {
-	// gtwill supplies \.{\\input} gtwimac, which loads gwebmac; the .gw file need not.
+	// \.{gtwill} supplies \.{\\input gtwimac}, which loads \.{gwebmac}; the \.{.gw} file need not.
 	out := weaveString(t, "@@ x\n@@c\npackage main\n")
 	if !strings.HasPrefix(out, "\\input gtwimac\n") {
 		t.Errorf("woven output should start with \\input gtwimac, got:\n%.30q", out)
 	}
-	// A stray copy of gwebmac in the limbo is stripped: gtwimac has loaded it.
+	// A stray copy of \.{gwebmac} in the limbo is stripped: \.{gtwimac} has loaded it.
 	out2 := weaveString(t, "\\input gwebmac\n@@ x\n@@c\npackage main\n")
 	if n := strings.Count(out2, "\\input gwebmac"); n != 0 {
 		t.Errorf("want no \\input gwebmac, got %d", n)
@@ -2042,14 +2046,15 @@ func TestTwillAuxAndTitles(t *testing.T) {
 }
 
 @ |extractTwillOps| takes the operations out of the text, leaves every other
-control code alone, and closes up a line that an operation had to itself.
+control code alone, closes up a line that an operation had to itself, and makes
+a doubled at-sign one within an operation only.
 @(gweave_test.go@>=
 func TestExtractTwillOps(t *testing.T) {
-	text, ops := extractTwillOps("a\n@@$x {P}1 t@@>\nb @@@@ c@@-y@@>@@<n@@>@@%@@R")
+	text, ops := extractTwillOps("a\n@@$x {P}1 t@@@@u@@>\nb @@@@ c@@-y@@>@@<n@@>@@%@@R")
 	if text != "a\nb @@@@ c@@<n@@>" {
 		t.Errorf("text = %q", text)
 	}
-	want := []twillOp{{'$', "x {P}1 t"}, {'-', "y"}, {'%', ""}, {'r', ""}}
+	want := []twillOp{{'$', "x {P}1 t@@u"}, {'-', "y"}, {'%', ""}, {'r', ""}}
 	if len(ops) != len(want) {
 		t.Fatalf("ops = %q", ops)
 	}
